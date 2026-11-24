@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="저장한 은퇴 계획 두 개를 골라 생활비와 은퇴 결과가 어떻게 다른지 나란히 비교합니다.">
+  <title>계획 비교 — FIRE DAY</title>
+  <link rel="stylesheet" href="../common/base.css">
+  <link rel="stylesheet" href="compare.css">
+  <script src="../common/data.js" defer></script>
+  <script src="../common/calc.js" defer></script>
+  <script src="../common/store.js" defer></script>
+  <script src="../common/layout.js" defer></script>
+  <script src="compare.js" defer></script>
+</head>
+<!-- 계획 비교 페이지 — 담당: 이승훈 -->
+<body data-page="compare">
+  <div id="site-header"></div>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">STEP 4 · 계획 비교</p>
+        <h1>저장한 계획 나란히 비교</h1>
+        <p>결과 화면에서 저장한 계획 중 두 개를 골라 생활비와 은퇴 결과의 차이를 비교합니다.</p>
+      </div>
+    </section>
+
+    <section class="page-body">
+      <div class="container">
+        <p id="check-status" class="check-status" aria-live="polite"></p>
+        <div id="plan-list"></div>
+
+        <div id="compare-table" aria-live="polite"></div>
+
+        <div class="page-actions">
+          <a class="button button-outline" href="../result/index.html">← 결과로 돌아가기</a>
+          <a class="button button-dark" href="../activities/index.html">새 계획 만들기</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

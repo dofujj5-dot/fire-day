@@ -1,0 +1,35 @@
+/* 활동 고르기 페이지 전용 스타일 — 담당: 이동연 */
+.activity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.category-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.category-filters .active{background:var(--selected);border-color:var(--selected-line)}
+.activity-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;min-height:220px;padding:22px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.activity-icon{font-size:32px;line-height:1}
+.activity-category{color:var(--muted);font-size:13px}
+.activity-name{font-size:20px}
+.activity-description{color:var(--muted);line-height:1.5}
+.activity-cost{margin-top:auto;font-weight:700}
+
+/* 직접 추가 (11/20, 이도훈) */
+.custom-item{position:relative}
+.custom-item .activity-card{height:100%}
+.custom-remove{position:absolute;top:16px;right:16px}
+.custom-form{margin-bottom:24px}
+.custom-title{font-size:20px;letter-spacing:-.5px;margin:0 0 6px}
+.custom-desc{color:var(--muted);font-size:14px;margin:0 0 18px}
+.custom-fields{display:grid;grid-template-columns:2fr 1fr 1.3fr auto;gap:0 14px;align-items:start}
+.custom-fields .field{margin-bottom:0}
+.custom-add{margin-top:30px;min-height:48px;padding-top:0;padding-bottom:0}
+.custom-status{margin:12px 0 0;font-size:14px;color:var(--accent)}
+.custom-status:empty{display:none}
+.custom-status.is-error{color:var(--danger)}
+
+/* 선택 요약: 다음 페이지로 이어질 월평균 생활비 (11/22, 이도훈) */
+#selection-summary p{margin:0}
+#selection-summary .summary-total{margin-top:4px;font-weight:650}
+#selection-summary .summary-note{margin-top:6px;font-size:13px;color:var(--muted)}
+@media(max-width:1100px){.activity-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.custom-fields{grid-template-columns:1fr 1fr;gap:14px}
+.custom-name-field,.custom-add{grid-column:1/-1}
+.custom-add{margin-top:0}
+}
+@media(max-width:540px){.activity-grid{grid-template-columns:1fr}}

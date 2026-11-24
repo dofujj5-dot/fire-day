@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="현재 자산과 저축할 수 있는 금액을 입력하면, 원하는 생활을 언제부터 할 수 있는지 계산합니다.">
+  <title>내 정보 입력 — FIRE DAY</title>
+
+  <link rel="stylesheet" href="../common/base.css">
+  <link rel="stylesheet" href="plan.css">
+
+  <script src="../common/data.js" defer></script>
+  <script src="../common/calc.js" defer></script>
+  <script src="../common/store.js" defer></script>
+  <script src="../common/layout.js" defer></script>
+  <script src="plan.js" defer></script>
+</head>
+
+<body data-page="plan">
+  <div id="site-header"></div>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">STEP 2 · 내 정보 입력</p>
+        <h1>은퇴 계획에 필요한 정보 입력</h1>
+        <p>현재 자산과 저축할 수 있는 금액을 입력하면, 원하는 생활을 언제부터 할 수 있는지 계산합니다.</p>
+      </div>
+    </section>
+
+    <section class="page-body">
+      <div class="container plan-layout">
+       
+        <aside id="budget-summary" class="card">
+          생활비를 불러오는 중…
+        </aside>
+
+        <form id="finance-form" class="card" novalidate>
+          <p class="hint form-note">국민연금을 제외한 모든 항목은 필수입니다.</p>
+          <div class="field">
+            <label for="age">현재 나이(만 나이)</label>
+            <div class="input-with-unit">
+              <input
+                class="input"
+                id="age"
+                name="age"
+                type="number"
+                inputmode="numeric"
+                min="15"
+                max="80"
+                step="1"
+                placeholder="예: 30"
+                aria-describedby="age-error"
+                required
+              >
+              <span>세</span>
+            </div>
+            <p class="error-text" id="age-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="assets">현재 보유한 금융자산</label>
+            <div class="input-with-unit">
+              <input
+                class="input"
+                id="assets"
+                name="assets"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                placeholder="예: 3000"
+                aria-describedby="assets-hint assets-error"
+                required
+              >
+              <span>만원</span>
+            </div>
+            <p class="hint" id="assets-hint">
+              예금·투자 등 바로 꺼내 쓸 수 있는 돈만 입력. 지금 사는 집처럼 팔지 않을 자산은 제외.
+            </p>
+            <p class="error-text" id="assets-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="monthlySaving">매달 저축 가능한 금액</label>
+            <div class="input-with-unit">
+              <input
+                class="input"
+                id="monthlySaving"
+                name="monthlySaving"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                placeholder="예: 100"
+                aria-describedby="monthlySaving-hint monthlySaving-error"
+                required
+              >
+              <span>만원</span>
+            </div>
+            <p class="hint" id="monthlySaving-hint">
+              생활비·대출 납입 등을 빼고 매달 저축할 수 있는 금액
+            </p>
+            <p class="error-text" id="monthlySaving-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="retireAge">희망 은퇴 나이</label>
+            <div class="input-with-unit">
+              <input
+                class="input"
+                id="retireAge"
+                name="retireAge"
+                type="number"
+                inputmode="numeric"
+                step="1"
+                placeholder="예: 55"
+                aria-describedby="retireAge-error"
+                required
+              >
+              <span>세</span>
+            </div>
+            <p class="error-text" id="retireAge-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="endAge">계획 종료 나이</label>
+            <div class="input-with-unit">
+              <input
+                class="input"
+                id="endAge"
+                name="endAge"
+                type="number"
+                inputmode="numeric"
+                step="1"
+                placeholder="예: 90"
+                aria-describedby="endAge-hint endAge-error"
+                required
+              >
+              <span>세</span>
+            </div>
+            <p class="hint" id="endAge-hint">
+              입력한 나이까지 은퇴 자금으로 생활비를 충당할 수 있는지 계산 (기본값: 90세)
+            </p>
+            <p class="error-text" id="endAge-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="returnRate">물가를 반영한 예상 연 수익률</label>
+            <div class="input-with-unit">
+              <input
+                class="input"
+                id="returnRate"
+                name="returnRate"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                placeholder="예: 2"
+                aria-describedby="returnRate-hint returnRate-error"
+                required
+              >
+              <span>%</span>
+            </div>
+            <p class="hint" id="returnRate-hint">
+              물가 상승률을 뺀 수익률. 예: 예금 이자 3% − 물가 2% = 1% (기본 2)
+            </p>
+            <p class="error-text" id="returnRate-error" hidden></p>
+          </div>
+
+          <fieldset class="pension-fields">
+            <legend>국민연금 (선택)</legend>
+
+            <div class="field">
+              <label for="pensionMonthly">국민연금 예상 월 수령액</label>
+              <div class="input-with-unit">
+                <input
+                  class="input"
+                  id="pensionMonthly"
+                  name="pensionMonthly"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  placeholder="예: 80"
+                  aria-describedby="pensionMonthly-hint pensionMonthly-error"
+                >
+                <span>만원</span>
+              </div>
+              <p class="hint" id="pensionMonthly-hint">
+                국민연금공단 '내 연금 알아보기'에서 예상액 확인 가능. 모르면 빈칸(0원으로 계산).
+              </p>
+              <p class="error-text" id="pensionMonthly-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="pensionStartAge">국민연금 수령 시작 나이</label>
+              <div class="input-with-unit">
+                <input
+                  class="input"
+                  id="pensionStartAge"
+                  name="pensionStartAge"
+                  type="number"
+                  inputmode="numeric"
+                  step="1"
+                  placeholder="예: 65"
+                  aria-describedby="pensionStartAge-hint pensionStartAge-error"
+                >
+                <span>세</span>
+              </div>
+              <p class="hint" id="pensionStartAge-hint">
+                1969년 이후 출생자는 보통 65세 (기본 65)
+              </p>
+              <p class="error-text" id="pensionStartAge-error" hidden></p>
+            </div>
+          </fieldset>
+
+          <div class="page-actions">
+            <a class="button button-outline" href="../activities/index.html">
+              ← 활동 다시 고르기
+            </a>
+            <button type="submit" class="button button-dark">
+              결과 보기 →
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

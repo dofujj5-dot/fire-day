@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="입력한 생활비와 재정 정보로 계획 종료 나이까지 자산이 유지되는지, 희망 나이에 은퇴하려면 매달 얼마를 저축해야 하는지 계산합니다.">
+  <title>결과 보기 — FIRE DAY</title>
+  <link rel="stylesheet" href="../common/base.css">
+  <link rel="stylesheet" href="result.css">
+  <script src="../common/data.js" defer></script>
+  <script src="../common/calc.js" defer></script>
+  <script src="../common/store.js" defer></script>
+  <script src="../common/layout.js" defer></script>
+  <script src="result.js" defer></script>
+</head>
+<!-- 결과 보기 페이지 — 담당: 이도훈(팀장) -->
+<body data-page="result">
+  <div id="site-header"></div>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <!-- 인쇄할 때만 보이는 줄 (헤더 대신 사이트 이름과 출력 날짜) -->
+        <p class="print-only print-meta" id="print-meta">FIRE DAY</p>
+        <p class="eyebrow">STEP 3 · 결과 보기</p>
+        <h1>원하는 생활, 언제부터 가능한가?</h1>
+        <p>입력한 생활비와 재정 정보로 계획 종료 나이까지 자산이 유지되는지 계산한 결과입니다.</p>
+      </div>
+    </section>
+
+    <section class="page-body">
+      <div class="container">
+        <!-- 정보가 덜 입력됐을 때 -->
+        <div id="result-empty" class="empty-state" hidden>
+          <p class="empty-title">계산할 정보 부족</p>
+          <p id="result-empty-detail">현재 나이, 자산, 월 저축액, 희망 은퇴 나이를 먼저 입력해 주십시오.</p>
+          <div class="empty-actions">
+            <a class="button button-dark" href="../plan/index.html">내 정보 입력으로 이동</a>
+            <button type="button" class="button button-outline" id="use-sample">예시 값으로 미리보기</button>
+          </div>
+          <p class="empty-sample-note" id="sample-values"></p>
+        </div>
+
+        <div id="result-content" hidden>
+          <p class="notice sample-notice" id="sample-notice" hidden>
+            <span class="example-badge">예시</span> 예시 값으로 계산한 결과입니다. <a href="../plan/index.html">내 정보 입력</a>에서 내 값으로 바꿀 수 있습니다.
+          </p>
+          <!-- 결과 한 줄 요약 -->
+          <section class="verdict" aria-live="polite">
+            <p class="verdict-label" id="verdict-label"></p>
+            <h2 id="verdict-title" tabindex="-1"></h2>
+            <p class="verdict-detail" id="verdict-detail"></p>
+          </section>
+
+          <!-- 결과 바로 아래: 무엇을 바꾸면 되는지 / 여유가 얼마인지 (하나만 바꿨을 때, 11/22) -->
+          <section class="card options-card" aria-labelledby="options-title">
+            <h2 id="options-title" class="card-title"></h2>
+            <p class="card-desc" id="options-desc"></p>
+            <div class="option-grid" id="option-grid"></div>
+            <div class="options-changed" id="options-changed" hidden>
+              <p id="options-changed-text"></p>
+              <button type="button" class="button button-small button-outline" id="options-reset">처음 값으로 되돌리기</button>
+            </div>
+          </section>
+
+          <!-- 핵심 숫자 -->
+          <div class="stat-grid" id="stat-grid"></div>
+
+          <!-- 나이별 자산 그래프 -->
+          <section class="card chart-card" aria-labelledby="chart-title">
+            <div class="card-heading">
+              <h2 id="chart-title">나이별 자산 변화</h2>
+              <ul class="chart-legend" aria-hidden="true">
+                <li><span class="legend-swatch saving"></span>은퇴 전 (저축)</li>
+                <li><span class="legend-swatch retired"></span>은퇴 후 (생활비 사용)</li>
+                <li id="legend-lower"><span class="legend-swatch lower"></span>수익률 1%p 낮을 때</li>
+              </ul>
+            </div>
+            <div class="chart-wrap">
+              <div id="result-chart"></div>
+              <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+            </div>
+            <details class="chart-table">
+              <summary>표로 보기</summary>
+              <div class="table-scroll"><table class="table" id="yearly-table"></table></div>
+            </details>
+          </section>
+
+          <!-- 그래프 바로 아래: 슬라이더를 움직이며 위 그래프·숫자가 바뀌는 것을 보도록 (11/22) -->
+          <div class="result-grid">
+            <!-- 은퇴 나이·생활비 바꿔보기 -->
+            <section class="card retire-card" aria-labelledby="retire-title">
+              <h2 id="retire-title" class="card-title">은퇴 나이·생활비 조정</h2>
+              <p class="card-desc">슬라이더를 움직이면 결과를 다시 계산합니다. 맨 위 제안과 달리 두 값을 함께 바꿀 수 있고, 바꾼 값은 지금 계획에 반영됩니다.</p>
+              <div class="retire-control">
+                <label for="retire-age">희망 은퇴 나이</label>
+                <output id="retire-age-value" for="retire-age"></output>
+              </div>
+              <input type="range" id="retire-age" step="1">
+              <div class="range-ends"><span id="retire-min"></span><span id="retire-max"></span></div>
+              <!-- 홈의 '주거 · 식비 · 교통' 슬라이더와 같은 범위 -->
+              <div class="retire-control essential-control">
+                <label for="essential">기본 생활비 (주거·식비·교통)</label>
+                <output id="essential-value" for="essential"></output>
+              </div>
+              <input type="range" id="essential" min="50" max="400" step="10">
+              <div class="range-ends"><span>월 50만 원</span><span>월 400만 원</span></div>
+              <p class="essential-note" id="essential-note"></p>
+              <div class="retire-hint">
+                <!-- 슬라이더를 움직이는 동안 바로 보이도록: 희망 은퇴 나이에 필요한 월 저축 (FireCalc.findRequiredSaving) -->
+                <div class="saving-need" id="saving-need">
+                  <p id="saving-need-label"></p>
+                  <strong class="saving-need-value" id="saving-need-value"></strong>
+                  <p id="saving-need-note"></p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 내 계획 요약 -->
+            <section class="card" aria-labelledby="summary-title">
+              <h2 id="summary-title" class="card-title">내 계획 요약</h2>
+              <p class="summary-life">생활 유형 <strong id="summary-lifestyle"></strong></p>
+              <div class="chips" id="summary-activities"></div>
+              <dl class="summary-list" id="summary-list"></dl>
+              <p class="summary-links">
+                <a href="../activities/index.html">활동 다시 고르기</a>
+                <a href="../plan/index.html">정보 수정하기</a>
+              </p>
+            </section>
+          </div>
+
+          <!-- 중간 점검표: 저축하는 동안 나이별로 모여 있어야 할 자산 (11/22) -->
+          <section class="card checkpoint-card" aria-labelledby="checkpoint-title">
+            <h2 id="checkpoint-title" class="card-title">중간 점검표</h2>
+            <p class="card-desc" id="checkpoint-desc"></p>
+            <ol class="checkpoints" id="checkpoints"></ol>
+            <p class="checkpoint-note">금액은 지금 돈 가치 기준입니다. 그때 실제 통장 금액은 물가가 오른 만큼 더 큽니다.</p>
+            <p class="checkpoint-warn" id="checkpoint-warn" hidden></p>
+          </section>
+
+          <!-- 수익률이 낮아지면? (보수적인 경우) -->
+          <section class="card lower-card" aria-labelledby="lower-title">
+            <h2 id="lower-title" class="card-title">수익률이 낮을 때</h2>
+            <p class="card-desc" id="lower-desc"></p>
+            <div class="table-scroll"><table class="table lower-table" id="lower-table"></table></div>
+            <p class="lower-verdict" id="lower-verdict" aria-live="polite"></p>
+          </section>
+
+          <!-- 계산 가정 -->
+          <section class="card assumptions" aria-labelledby="assumptions-title">
+            <h2 id="assumptions-title" class="card-title">계산 방법과 가정</h2>
+            <ul id="result-assumptions"></ul>
+            <p class="assumptions-note">입력한 가정으로 계산한 참고용 결과이며, 확정된 은퇴 날짜나 투자 성공 확률이 아닙니다.</p>
+          </section>
+
+          <!-- 계획 저장 -->
+          <form id="save-plan-form" class="card save-card" novalidate>
+            <h2 class="card-title">이 계획 저장</h2>
+            <p class="card-desc">저장한 계획은 계획 비교 페이지에서 다른 계획과 나란히 볼 수 있습니다.</p>
+            <div class="save-row">
+              <label class="visually-hidden" for="plan-name">계획 이름</label>
+              <input class="input" id="plan-name" name="plan-name" maxlength="30" autocomplete="off">
+              <button type="submit" class="button button-dark">저장</button>
+            </div>
+            <p class="save-status" id="save-status" aria-live="polite"></p>
+            <div class="print-row">
+              <p>인쇄 창에서 대상을 'PDF로 저장'으로 고르면 PDF 파일로 저장됩니다.</p>
+              <button type="button" class="button button-small button-outline" id="print-result">인쇄·PDF로 저장</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="page-actions">
+          <a class="button button-outline" href="../plan/index.html">← 정보 수정</a>
+          <a class="button button-dark" href="../compare/index.html">저장한 계획 비교 →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>
