@@ -17,6 +17,17 @@
 
 HTML·CSS·JavaScript만으로 만들었고, 입력한 값과 저장한 계획은 브라우저(localStorage)에만 저장됩니다.
 
+## 만든 사람
+
+| 이름 | 맡은 부분 |
+|---|---|
+| 이도훈 (팀장) | 공통 기능(디자인·계산·저장), 홈, 결과 보기, 페이지 연결·배포 |
+| 이동연 | 활동 고르기 |
+| 이상민 | 내 정보 입력 |
+| 이승훈 | 계획 비교 |
+
+주제·기능 기획, 화면 설계, 전체 흐름 테스트는 네 명이 함께 했습니다.
+
 ## 출처
 
 사진: Quang Nguyen Vinh / Pexels — <https://www.pexels.com/photo/chairs-on-terrace-by-lake-19473921/> (<https://www.pexels.com/license/>)
